@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>💍</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap');
+    :root{
+      --bg:#07070a; --panel:rgba(20,20,25,.82); --line:rgba(255,255,255,.12);
+      --txt:rgba(255,255,255,.92); --muted:rgba(255,255,255,.70);
+      --red:#ff0040; --gold:#ffd700;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100vh;
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--txt);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,0,64,.18), transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(255,215,0,.12), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(255,0,64,.10), transparent 55%),
+        var(--bg);
+      display:flex; align-items:center; justify-content:center;
+      padding:16px;
+    }
+    .card{
+      width:min(980px, 100%);
+      background:var(--panel);
+      border:1px solid rgba(255,0,64,.35);
+      border-radius:22px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.55);
+      backdrop-filter: blur(14px);
+      overflow:hidden;
+    }
+    header{
+      padding:18px 18px 12px;
+      border-bottom:1px solid var(--line);
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+    }
+    header h1{
+      margin:0; font-size:20px; font-weight:950;
+      background: linear-gradient(45deg, var(--red), var(--gold), var(--red));
+      -webkit-background-clip:text; background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+    main{ padding:18px; display:grid; gap:14px; }
+    .box{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.22);
+      border-radius:18px;
+      padding:14px;
+    }
+    p{ margin:0; color:rgba(255,255,255,.82); line-height:1.65; }
+    .big{ font-size:26px; font-weight:1000; margin:0; }
+    .btnrow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;}
+    button, a.btn{
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.35);
+      color:#fff;
+      padding:12px 14px;
+      border-radius:14px;
+      font-weight:900;
+      cursor:pointer;
+      text-decoration:none;
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    button.primary, a.btn.primary{
+      border-color: rgba(255,0,64,.45);
+      background: rgba(255,0,64,.14);
+    }
+    .videoWrap{
+      aspect-ratio: 16/9;
+      width:100%;
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.14);
+      background:#000;
+    }
+    iframe, video{ width:100%; height:100%; border:0; display:block; }
+    .note{ font-size:12px; color:rgba(255,255,255,.65); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <header>
+      <h1>Chegou até aqui… 💖</h1>
+      <div class="note">te dedicando minha música favorita!</div>
+    </header>
+
+    <main>
+      <div class="box">
+        <p class="big">Você tá preparada, tinki? 💍</p>
+        <p style="margin-top:10px">
+          Tinki, eu não consigo ver outra data ou outro dia pra te fazer um pedido desses. O meu coração tá dizendo pra ser hoje. Eu tô preparando isso há quase 2 semanas pra você. (Ontem bugou, infelizmente kkk) Só que eu não posso deixar isso de lado. Você é a mulher que eu mais amo nessa vida. Eu quero ter uma vida com você, criar uma família ao seu lado, crescer junto com você. Nós dois, JUNTOS, vamos ser muito foda. Eu esperei há muito tempo por isso. E sim, tinki, eu acho que esse é o momento ideal pra isso. Vou te perguntar mais uma vez: você quer namorar comigo? ❤️
+          <br><br>
+          Eu só sei que… depois de tudo, eu queria te fazer uma pergunta muito séria:
+          <br><br>
+          <b>Quer namorar comigo?</b> ❤️
+        </p>
+
+        <div class="btnrow">
+          <button class="primary" onclick="alert('TO NEM ACREDITANDO PQP TINKI😭❤️')">SIM 😭❤️</button>
+          <button onclick="fugir()">não</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <p style="font-weight:950;margin-bottom:10px">Vídeo</p>
+
+        <!--
+          COLOCA AQUI O LINK DO VÍDEO:
+          Opção 1 (YouTube embed): https://www.youtube.com/embed/ID_DO_VIDEO
+          Opção 2 (Vimeo embed):  https://player.vimeo.com/video/ID
+          Opção 3 (mp4 direto):   troque o iframe por <video src="SEU_LINK.mp4" controls autoplay muted loop></video>
+
+          Por padrão eu deixei um embed de YouTube EXEMPLO (troca pelo seu).
+        -->
+        <div class="videoWrap">
+          <iframe id="vid"
+            src="https://files.catbox.moe/0z1tos.mp4"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowfullscreen></iframe>
+        </div>
+
+        <p class="note" style="margin-top:10px">
+          SE O VÍDEO N TOCAR TINKI, DA UM PLAY
+        </p>
+
+        <div class="btnrow">
+          <a class="btn" href="../../index.html">Voltar pro começo</a>
+          <a class="btn primary" href="index.html">Jogar de novo</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const noBtn = document.querySelector('button:not(.primary)');
+    function fugir(){
+      const dx = (Math.random()*240 - 120);
+      const dy = (Math.random()*120 - 60);
+      noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mario Final</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0f14;overflow:hidden;font-family:system-ui}
+  #hud{
+    position:fixed;left:10px;top:10px;right:10px;
+    display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    color:#fff;font-weight:900;font-size:12px;opacity:.94;z-index:10;
+    pointer-events:none;
+  }
+  .pill{
+    pointer-events:none;
+    background:rgba(0,0,0,.35);
+    border:1px solid rgba(255,255,255,.14);
+    padding:8px 10px;border-radius:999px;
+    backdrop-filter: blur(10px);
+  }
+  #world{
+    position:relative;
+    height:100%;
+    width:900px;
+    background:linear-gradient(#0b0f14,#07070a);
+    transform: translateX(0);
+    will-change: transform;
+  }
+  #viewport{position:relative;width:100%;height:100%;overflow:hidden}
+  .ground{position:absolute;left:0;right:0;bottom:0;height:90px;background:#111;border-top:2px solid rgba(255,255,255,.08)}
+  #player{
+    position:absolute;left:60px;bottom:90px;width:40px;height:40px;border-radius:14px;
+    background:rgba(255,0,128,.18);border:1px solid rgba(255,0,128,.55);
+    display:grid;place-items:center;color:#fff;font-weight:1000;
+  }
+  .plat{
+    position:absolute;
+    height:14px;border-radius:999px;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.14);
+  }
+  .spike{
+    position:absolute;
+  }
+  .boss span{ position:relative; }
+
+  .spike{
+    position:absolute;
+    width:42px;height:22px;
+    background:rgba(255,80,80,.12);
+    border:1px solid rgba(255,80,80,.50);
+    border-radius:10px;
+  }
+  .heart{
+    position:absolute;
+    width:26px;height:26px;border-radius:10px;
+    display:grid;place-items:center;
+    background:rgba(255,0,64,.18);
+    border:1px solid rgba(255,0,64,.45);
+    color:#fff;font-size:14px;
+  }
+  #key{
+    position:absolute;
+    width:30px;height:30px;border-radius:12px;
+    display:none; place-items:center;
+    background:rgba(255,215,0,.12);
+    border:1px solid rgba(255,215,0,.60);
+    color:#ffd700;font-size:16px;
+    box-shadow: 0 0 18px rgba(255,215,0,.20);
+  }
+  #key.show{ display:grid; }
+  #pipe{
+    position:absolute;
+    right:40px;bottom:90px;width:74px;height:92px;
+    border-radius:14px 14px 10px 10px;
+    background:rgba(255,215,0,.10);
+    border:1px solid rgba(255,215,0,.55);
+    display:grid;place-items:center;color:#ffd700;font-weight:1000;
+  }
+  #pipe.locked{ opacity:.55; filter: grayscale(0.35); }
+  #pipe .txt{ font-size:12px; opacity:.95; }
+  #toast{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:110px;
+    background:rgba(0,0,0,.40);
+    border:1px solid rgba(255,255,255,.14);
+    color:rgba(255,255,255,.86);
+    padding:10px 12px;border-radius:14px;
+    font-weight:900;font-size:12px;
+    backdrop-filter: blur(10px);
+    z-index:12;
+  }
+  #touch{
+    position:fixed;left:0;right:0;bottom:0;
+    height:110px;display:none;z-index:20;pointer-events:auto;
+  }
+  @media (pointer: coarse){
+    #touch{display:flex;align-items:center;justify-content:space-between;padding:14px;}
+  }
+  .pad{ display:flex; gap:12px; }
+  .btn{
+    width:72px;height:72px;border-radius:18px;
+    background:rgba(0,0,0,.35);
+    border:1px solid rgba(255,255,255,.14);
+    color:#fff;font-weight:1000;font-size:14px;
+    display:grid;place-items:center;
+    user-select:none;-webkit-user-select:none;
+    touch-action:none;
+  }
+  .btn:active{ transform: scale(.98); }
+</style>
+</head>
+<body tabindex="0">
+  <div id="hud">
+    <div class="pill" id="hLeft">💗 0/5</div>
+    <div class="pill" id="hMid">Você tá preparada, tinki? 💖 Encosta nos 5 corações → pega a chave 🗝️ → entra no cano ✨</div>
+    <div class="pill" id="hRight">Tempo: <span id="t">0.0</span>s • Tentativas: <span id="tries">0</span></div>
+  </div>
+
+  <div id="toast">Dica: usa ← → e espaço (pular é opcional). No celular usa ◀ ▶ ⤒</div>
+
+  <div id="viewport">
+    <div id="world">
+      <div id="player" aria-label="princesa">👸</div>
+
+      <div class="heart" data-heart style="left:200px; bottom:120px">💗</div>
+      <div class="heart" data-heart style="left:320px; bottom:120px">💗</div>
+      <div class="heart" data-heart style="left:440px; bottom:120px">💗</div>
+      <div class="heart" data-heart style="left:560px; bottom:120px">💗</div>
+      <div class="heart" data-heart style="left:680px; bottom:120px">💗</div>
+
+<div class="plat" style="left:320px; bottom:250px; width:140px"></div>
+<div class="plat" style="left:760px; bottom:270px; width:150px"></div>      <div id="key" style="left:520px; bottom:120px">🗝️</div>
+
+      <div id="pipe" class="locked">
+        <div style="text-align:center">
+          <div style="font-size:18px">☆</div>
+          <div class="txt" id="pipeTxt">Trancado</div>
+        </div>
+      </div>
+
+      <div class="ground"></div>
+    </div>
+  </div>
+
+  <div id="touch">
+    <div class="pad">
+      <div class="btn" id="btnL">◀</div>
+      <div class="btn" id="btnR">▶</div>
+    </div>
+    <div class="pad">
+      <div class="btn" id="btnJ">⤒</div>
+    </div>
+  </div>
+
+<script>
+  // garante foco (pra setas funcionarem no iframe)
+  window.addEventListener('load', () => { try{ document.body.focus(); }catch(e){} });
+  window.addEventListener('pointerdown', () => { try{ document.body.focus(); }catch(e){} });
+
+  const player = document.getElementById('player');
+  const world  = document.getElementById('world');
+  const pipe   = document.getElementById('pipe');
+  const pipeTxt= document.getElementById('pipeTxt');
+  const keyEl  = document.getElementById('key');
+  const hLeft  = document.getElementById('hLeft');
+  const tEl    = document.getElementById('t');
+  const triesEl= document.getElementById('tries');
+  const toast  = document.getElementById('toast');
+
+  const WORLD_W = 900;
+  let camX = 0;
+
+  let x = 60, y = 90, vx = 0, vy = 0;
+  const GROUND = 90;
+  const SPEED = 2.2;
+  const JUMP  = 11.5;
+  const GRAV  = 0.75;
+  const FRICTION = 0.85;
+
+  let left=false,right=false,jump=false;
+
+  const hearts = Array.from(document.querySelectorAll('[data-heart]'));
+  const totalHearts = 5;
+  let collected = 0;
+
+  let keySpawned = false;
+  let hasKey = false;
+
+  let tries = 0;
+  let won = false;
+
+  const start = performance.now();
+
+  function setToast(text){
+    toast.textContent = text;
+    toast.style.display = 'block';
+    clearTimeout(setToast._t);
+    setToast._t = setTimeout(()=> toast.style.display='none', 1500);
+  }
+
+  function aabb(ax,ay,aw,ah,bx,by,bw,bh){
+    return !(ax+aw < bx || ax > bx+bw || ay+ah < by || ay > by+bh);
+  }
+
+  window.addEventListener('keydown', (e)=>{
+    if(e.key==='ArrowLeft') left=true;
+    if(e.key==='ArrowRight') right=true;
+    if(e.key===' ' || e.key==='ArrowUp') jump=true;
+  });
+  window.addEventListener('keyup', (e)=>{
+    if(e.key==='ArrowLeft') left=false;
+    if(e.key==='ArrowRight') right=false;
+    if(e.key===' ' || e.key==='ArrowUp') jump=false;
+  });
+
+  // Recebe controles do pai (index.html) via postMessage
+  window.addEventListener('message', (ev) => {
+    const d = ev && ev.data;
+    if(!d || d.type !== 'CTRL') return;
+    if(d.key === 'left') left = !!d.down;
+    if(d.key === 'right') right = !!d.down;
+    if(d.key === 'jump') jump = !!d.down;
+  });
+
+  const btnL = document.getElementById('btnL');
+  const btnR = document.getElementById('btnR');
+  const btnJ = document.getElementById('btnJ');
+  function hold(btn, onDown, onUp){
+    const down = (e)=>{ e.preventDefault(); onDown(); };
+    const up   = (e)=>{ e.preventDefault(); onUp(); };
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('pointerleave', up);
+  }
+  hold(btnL, ()=>left=true, ()=>left=false);
+  hold(btnR, ()=>right=true, ()=>right=false);
+  hold(btnJ, ()=>jump=true, ()=>jump=false);
+
+  const plats = [];
+
+  const spikes = [];
+
+  function resetPlayer(){
+    x = 60; y = GROUND; vx = 0; vy = 0;
+    tries++;
+    triesEl.textContent = tries;
+    setToast("ai 😭 tenta de novo");
+  }
+
+  function updateHud(){
+    hLeft.textContent = `💗 ${collected}/${totalHearts}`;
+    if(collected >= totalHearts && !keySpawned){
+      keySpawned = true;
+      keyEl.classList.add('show');
+      setToast("🗝️ apareceu uma chave!");
+    }
+    if(hasKey){
+      pipe.classList.remove('locked');
+      pipeTxt.textContent = "Liberado!";
+    }else{
+      pipe.classList.add('locked');
+      pipeTxt.textContent = "Trancado";
+    }
+  }
+  updateHud();
+
+  function tick(now){
+    if(won) return;
+
+    tEl.textContent = ((now - start) / 1000).toFixed(1);
+
+    if(left)  vx = -SPEED;
+    if(right) vx =  SPEED;
+    if(!left && !right) vx *= FRICTION;
+
+    x += vx;
+    x = Math.max(10, Math.min(WORLD_W - 46, x));
+
+    if(jump && y === GROUND){
+      vy = JUMP;
+    }
+
+    vy -= GRAV;
+    y += vy;
+    if(y < GROUND){ y = GROUND; vy = 0; }
+      }
+    }
+
+    const viewW = window.innerWidth;
+    camX = Math.max(0, Math.min(WORLD_W - viewW, x - viewW * 0.45));
+    world.style.transform = `translateX(${-camX}px)`;
+
+    player.style.left = `${x}px`;
+    player.style.bottom = `${y}px`;
+
+    for(const h of hearts){
+      if(h.dataset.got) continue;
+      const hx = parseFloat(h.style.left);
+      const hb = parseFloat(h.style.bottom);
+      const pad = 14;
+      if(aabb(x - pad, y - pad, 36 + pad*2, 36 + pad*2, hx,hb,26,26)){
+        h.dataset.got = "1";
+        h.style.opacity = '0.15';
+        h.style.transform = 'scale(0.85)';
+        collected++;
+        updateHud();
+        setToast("💗 pego!");
+      }
+    }
+
+    if(keySpawned && !hasKey){
+      const kx = parseFloat(keyEl.style.left);
+      const kb = parseFloat(keyEl.style.bottom);
+      if(aabb(x,y,40,40, kx,kb,30,30)){
+        hasKey = true;
+        keyEl.style.opacity = '0.15';
+        keyEl.style.transform = 'scale(0.85)';
+        updateHud();
+        setToast("🔓 cano destrancado!");
+      }
+    }
+    }
+
+    const pipeX = WORLD_W - 70 - 74;
+    if(hasKey && aabb(x,y,40,40, pipeX,GROUND,74,92)){
+      won = true;
+      setToast("✨ abrindo...");
+      // manda pro pai abrir o pedido
+      window.parent && window.parent.postMessage('MARIO_WIN', '*');
+      return;
+    }
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>

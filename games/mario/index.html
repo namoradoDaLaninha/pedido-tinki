@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Final — Mario ❤️</title>
+<style>
+  html,body{margin:0;height:100%;background:#07070a;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+  .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:12px}
+  .frame{
+    width:min(980px,100%); height:min(720px, calc(100vh - 24px));
+    border-radius:18px; overflow:hidden;
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow: 0 20px 70px rgba(0,0,0,.55);
+    background:#0b0f14; position:relative;
+  }
+
+  /* HUD */
+  #hud{
+    position:absolute;left:10px;top:10px;right:10px;
+    display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    z-index:20; pointer-events:none; font-weight:900; font-size:12px; opacity:.94;
+  }
+  .pill{
+    background:rgba(0,0,0,.35);
+    border:1px solid rgba(255,255,255,.14);
+    padding:8px 10px;border-radius:999px;
+    backdrop-filter: blur(10px);
+  }
+
+  /* World */
+  #viewport{position:absolute;inset:0;overflow:hidden}
+  #world{
+    position:absolute;left:0;top:0;height:100%;width:900px;
+    background:linear-gradient(#0b0f14,#07070a);
+    will-change: transform;
+  }
+  .ground{position:absolute;left:0;right:0;bottom:0;height:90px;background:#111;border-top:2px solid rgba(255,255,255,.08)}
+  #player{
+    position:absolute;left:60px;bottom:90px;width:40px;height:40px;border-radius:14px;
+    background:rgba(255,0,128,.18);border:1px solid rgba(255,0,128,.55);
+    display:grid;place-items:center;font-weight:1000;
+    user-select:none;
+  }
+  .heart{
+    position:absolute;width:28px;height:28px;border-radius:10px;
+    display:grid;place-items:center;
+    background:rgba(255,0,64,.18);border:1px solid rgba(255,0,64,.45);
+    font-size:14px; user-select:none;
+  }
+  #key{
+    position:absolute;width:34px;height:34px;border-radius:12px;
+    display:none; place-items:center;
+    background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.60);
+    color:#ffd700;font-size:16px;
+    box-shadow: 0 0 18px rgba(255,215,0,.20);
+  }
+  #key.show{ display:grid; }
+
+  #pipe{
+    position:absolute;right:40px;bottom:90px;width:76px;height:96px;
+    border-radius:14px 14px 10px 10px;
+    background:rgba(255,215,0,.10);
+    border:1px solid rgba(255,215,0,.55);
+    display:grid;place-items:center;color:#ffd700;font-weight:1000;
+  }
+  #pipe.locked{ opacity:.55; filter: grayscale(0.35); }
+  #pipe .txt{ font-size:12px; opacity:.95; text-align:center; }
+
+  #toast{
+    position:absolute;left:50%;transform:translateX(-50%);
+    bottom:110px;
+    background:rgba(0,0,0,.40);
+    border:1px solid rgba(255,255,255,.14);
+    color:rgba(255,255,255,.86);
+    padding:10px 12px;border-radius:14px;
+    font-weight:900;font-size:12px;
+    backdrop-filter: blur(10px);
+    z-index:22;
+  }
+
+  /* On-screen controls (sempre visível, inclusive no PC) */
+  #touch{
+    position:absolute;left:0;right:0;bottom:0;
+    height:110px;display:flex;align-items:center;justify-content:space-between;
+    padding:14px;z-index:30;pointer-events:auto;
+    background: linear-gradient(to top, rgba(0,0,0,.35), rgba(0,0,0,0));
+  }
+  .pad{ display:flex; gap:12px; }
+  .btn{
+    width:72px;height:72px;border-radius:18px;
+    background:rgba(0,0,0,.35);
+    border:1px solid rgba(255,255,255,.14);
+    color:#fff;font-weight:1000;font-size:14px;
+    display:grid;place-items:center;
+    user-select:none;-webkit-user-select:none;
+    touch-action:none;
+  }
+  .btn:active{ transform: scale(.98); }
+  .hintKeys{
+    position:absolute; right:14px; top:64px; z-index:25;
+    font-size:11px; color:rgba(255,255,255,.65); font-weight:800;
+    background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.10);
+    padding:8px 10px; border-radius:12px; backdrop-filter: blur(10px);
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="frame" id="frame" tabindex="0">
+      <div id="hud">
+        <div class="pill" id="hLeft">💗 0/5</div>
+        <div class="pill" id="hMid">Você tá preparada, tinki? 💖 Encosta nos 5 corações → pega a chave 🗝️ → entra no cano ✨</div>
+        <div class="pill" id="hRight">Tempo: <span id="t">0.0</span>s</div>
+      </div>
+
+      <div class="hintKeys">Teclado: ← → e espaço</div>
+      <div id="toast">Dica: dá pra jogar só pelos botões também 😈</div>
+
+      <div id="viewport">
+        <div id="world">
+          <div id="player" aria-label="princesa">👸</div>
+
+          <!-- 5 corações no chão -->
+          <div class="heart" data-heart style="left:200px; bottom:120px">💗</div>
+          <div class="heart" data-heart style="left:320px; bottom:120px">💗</div>
+          <div class="heart" data-heart style="left:440px; bottom:120px">💗</div>
+          <div class="heart" data-heart style="left:560px; bottom:120px">💗</div>
+          <div class="heart" data-heart style="left:680px; bottom:120px">💗</div>
+
+          <!-- chave (aparece depois) -->
+          <div id="key" style="left:520px; bottom:120px">🗝️</div>
+
+          <!-- cano -->
+          <div id="pipe" class="locked">
+            <div>
+              <div style="font-size:18px;text-align:center">☆</div>
+              <div class="txt" id="pipeTxt">Trancado</div>
+            </div>
+          </div>
+
+          <div class="ground"></div>
+        </div>
+      </div>
+
+      <div id="touch">
+        <div class="pad">
+          <div class="btn" id="btnL">◀</div>
+          <div class="btn" id="btnR">▶</div>
+        </div>
+        <div class="pad">
+          <div class="btn" id="btnJ">⤒</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const frame = document.getElementById('frame');
+  const world = document.getElementById('world');
+  const player = document.getElementById('player');
+  const keyEl = document.getElementById('key');
+  const pipe = document.getElementById('pipe');
+  const pipeTxt = document.getElementById('pipeTxt');
+  const hLeft = document.getElementById('hLeft');
+  const tEl = document.getElementById('t');
+  const toast = document.getElementById('toast');
+
+  // foco pra teclado
+  window.addEventListener('load', ()=>{ try{ frame.focus(); }catch(e){} });
+  window.addEventListener('pointerdown', ()=>{ try{ frame.focus(); }catch(e){} });
+
+  const WORLD_W = 900;
+  let camX = 0;
+
+  let x=60, y=90, vx=0, vy=0;
+  const GROUND=90;
+  const SPEED=2.2;
+  const JUMP=11.5;
+  const GRAV=0.75;
+  const FRICTION=0.85;
+
+  let left=false, right=false, jump=false;
+  let collected=0;
+  const totalHearts=5;
+  let keySpawned=false;
+  let hasKey=false;
+  let won=false;
+
+  const hearts = Array.from(document.querySelectorAll('[data-heart]'));
+  const start = performance.now();
+
+  function setToast(text){
+    toast.textContent = text;
+    toast.style.display = 'block';
+    clearTimeout(setToast._t);
+    setToast._t = setTimeout(()=> toast.style.display='none', 1400);
+  }
+
+  function aabb(ax,ay,aw,ah,bx,by,bw,bh){
+    return !(ax+aw < bx || ax > bx+bw || ay+ah < by || ay > by+bh);
+  }
+
+  function updateHud(){
+    hLeft.textContent = `💗 ${collected}/${totalHearts}`;
+    if(collected >= totalHearts && !keySpawned){
+      keySpawned = true;
+      keyEl.classList.add('show');
+      setToast("🗝️ apareceu a chave!");
+    }
+    if(hasKey){
+      pipe.classList.remove('locked');
+      pipeTxt.textContent = "Liberado!";
+    }else{
+      pipe.classList.add('locked');
+      pipeTxt.textContent = "Trancado";
+    }
+  }
+  updateHud();
+
+  // Keyboard
+  window.addEventListener('keydown', (e)=>{
+    if(e.key==='ArrowLeft'){ left=true; e.preventDefault(); }
+    if(e.key==='ArrowRight'){ right=true; e.preventDefault(); }
+    if(e.key===' ' || e.key==='ArrowUp'){ jump=true; e.preventDefault(); }
+  }, {passive:false});
+  window.addEventListener('keyup', (e)=>{
+    if(e.key==='ArrowLeft'){ left=false; e.preventDefault(); }
+    if(e.key==='ArrowRight'){ right=false; e.preventDefault(); }
+    if(e.key===' ' || e.key==='ArrowUp'){ jump=false; e.preventDefault(); }
+  }, {passive:false});
+
+  // Touch buttons
+  function hold(btn, onDown, onUp){
+    const down = (e)=>{ e.preventDefault(); onDown(); };
+    const up   = (e)=>{ e.preventDefault(); onUp(); };
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('pointerleave', up);
+  }
+  hold(document.getElementById('btnL'), ()=>left=true, ()=>left=false);
+  hold(document.getElementById('btnR'), ()=>right=true, ()=>right=false);
+  hold(document.getElementById('btnJ'), ()=>jump=true, ()=>jump=false);
+
+  function tick(now){
+    if(won) return;
+
+    tEl.textContent = ((now - start)/1000).toFixed(1);
+
+    if(left) vx = -SPEED;
+    if(right) vx = SPEED;
+    if(!left && !right) vx *= FRICTION;
+
+    x += vx;
+    x = Math.max(10, Math.min(WORLD_W - 60, x));
+
+    if(jump && y === GROUND){
+      vy = JUMP;
+    }
+
+    vy -= GRAV;
+    y += vy;
+    if(y < GROUND){ y = GROUND; vy = 0; }
+
+    // camera (quase nem mexe)
+    const viewW = frame.getBoundingClientRect().width;
+    camX = Math.max(0, Math.min(WORLD_W - viewW, x - viewW*0.45));
+    world.style.transform = `translateX(${-camX}px)`;
+
+    // render
+    player.style.left = `${x}px`;
+    player.style.bottom = `${y}px`;
+
+    // hearts pickup (hitbox maior)
+    const pad = 16;
+    for(const h of hearts){
+      if(h.dataset.got) continue;
+      const hx = parseFloat(h.style.left);
+      const hb = parseFloat(h.style.bottom);
+      if(aabb(x-pad, y-pad, 40+pad*2, 40+pad*2, hx, hb, 28, 28)){
+        h.dataset.got = "1";
+        h.style.opacity = '0.12';
+        h.style.transform = 'scale(0.85)';
+        collected++;
+        updateHud();
+        setToast("💗 pego!");
+      }
+    }
+
+    // key pickup
+    if(keySpawned && !hasKey){
+      const kx = parseFloat(keyEl.style.left);
+      const kb = parseFloat(keyEl.style.bottom);
+      if(aabb(x-pad, y-pad, 40+pad*2, 40+pad*2, kx, kb, 34, 34)){
+        hasKey = true;
+        keyEl.style.opacity = '0.12';
+        keyEl.style.transform = 'scale(0.85)';
+        updateHud();
+        setToast("🔓 destrancou!");
+      }
+    }
+
+    // win at pipe
+    const pipeX = WORLD_W - 40 - 76;
+    if(hasKey && aabb(x, y, 40, 40, pipeX, GROUND, 76, 96)){
+      won = true;
+      setToast("✨ abrindo...");
+      setTimeout(()=> {
+        // redireciona para a página do pedido com vídeo
+        location.href = "proposal.html";
+      }, 450);
+      return;
+    }
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>

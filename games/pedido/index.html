@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Missão da menorzinha quentinha ❤️</title>
+  <style>
+    :root{
+      --bg:#07070a; --panel:rgba(20,20,25,.82); --line:rgba(255,255,255,.12);
+      --txt:rgba(255,255,255,.92); --muted:rgba(255,255,255,.70);
+      --red:#ff0040; --gold:#ffd700;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--txt);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,0,64,.18), transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(255,215,0,.12), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(255,0,64,.10), transparent 55%),
+        var(--bg);
+      display:flex; align-items:center; justify-content:center;
+      padding:16px;
+    }
+    .card{
+      width:min(860px, 100%);
+      background:var(--panel);
+      border:1px solid rgba(255,0,64,.35);
+      border-radius:18px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.55);
+      backdrop-filter: blur(14px);
+      overflow:hidden;
+    }
+    header{
+      padding:18px 18px 12px;
+      border-bottom:1px solid var(--line);
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+    }
+    header h1{
+      margin:0; font-size:18px; font-weight:950;
+      background: linear-gradient(45deg, var(--red), var(--gold), var(--red));
+      -webkit-background-clip:text; background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+    .progress{
+      font-size:12px; color:var(--muted);
+      display:flex; align-items:center; gap:10px;
+    }
+    .bar{
+      width:160px; height:8px; border-radius:99px;
+      background: rgba(255,255,255,.10);
+      overflow:hidden;
+    }
+    .bar > i{
+      display:block; height:100%; width:0%;
+      background: linear-gradient(90deg, rgba(255,0,64,.95), rgba(255,215,0,.80));
+      border-radius:99px;
+      transition: width .25s ease;
+    }
+    main{ padding:18px; }
+    .step{ display:none; }
+    .step.active{ display:block; }
+
+    .title{ font-size:22px; margin:0 0 6px; font-weight:1000; }
+    .desc{ margin:0 0 14px; color:var(--muted); line-height:1.55; }
+
+    .btnrow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+    button{
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.35);
+      color:var(--txt);
+      padding:12px 14px;
+      border-radius:14px;
+      font-weight:950;
+      cursor:pointer;
+    }
+    button.primary{
+      border-color: rgba(255,0,64,.45);
+      background: rgba(255,0,64,.14);
+    }
+    button:disabled{ opacity:.45; cursor:not-allowed; }
+
+    input{
+      width:min(520px, 100%);
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.28);
+      color:var(--txt);
+      outline:none;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+
+    .hint{ color:rgba(255,255,255,.75); font-size:13px; margin-top:8px; }
+    .ok{ color:rgba(120,255,170,.95); font-weight:950; }
+    .bad{ color:rgba(255,120,120,.95); font-weight:950; }
+
+    .arena{
+      width:100%;
+      height:270px;
+      border-radius:16px;
+      border:1px dashed rgba(255,255,255,.18);
+      background: rgba(0,0,0,.18);
+      position:relative;
+      overflow:hidden;
+    }
+    .heart{
+      position:absolute;
+      width:56px; height:56px;
+      border-radius:16px;
+      display:grid; place-items:center;
+      font-size:26px;
+      background: rgba(255,0,64,.20);
+      border:1px solid rgba(255,0,64,.45);
+      cursor:pointer;
+      user-select:none;
+      transform: translate(-50%, -50%);
+      transition: transform .08s ease;
+    }
+    .heart:active{ transform: translate(-50%,-50%) scale(.96); }
+    .score{ margin-top:10px; color:var(--muted); font-weight:900; }
+
+    .big{ font-size:26px; font-weight:1000; margin:0 0 10px; }
+    .box{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.22);
+      border-radius:16px;
+      padding:14px;
+    }
+    .pill{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      color:rgba(255,255,255,.80);
+      font-weight:950;
+      font-size:12px;
+      margin-bottom:10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <header>
+      <h1>Missão do Amor</h1>
+      <div class="progress">
+        <span id="pText">Fase 1/4</span>
+        <span class="bar"><i id="pBar"></i></span>
+      </div>
+    </header>
+
+    <main>
+      <section class="step active" data-step="1">
+        <p class="title">Fase 1 — senha secreta 🔐
+
+<span style="display:block; margin-top:6px; font-size:12px; opacity:.85; font-weight:800;">ta fasiu essa tinkebeu 😌</span></p>
+        <p class="desc">perguntas bem dboa, pra n tirar sua paciência😌</p>
+        <input id="senha" placeholder="Digite o ano…" inputmode="numeric" autocomplete="off" />
+        <div class="hint" id="hint1">Dica: o ano que a gente se conheceu 👀</div>
+        <div class="btnrow">
+          <button class="primary" onclick="checkSenha()">Verificar</button>
+        </div>
+      </section>
+
+      <section class="step" data-step="2">
+        <p class="title">Fase 2 — quiz do marquin trem 🎯</p>
+        <p class="desc">Sem pensar demais. essa não tem erro né? KKKKKKKKK</p>
+
+        <div class="box" style="margin-bottom:12px">
+          <div class="pill">Pergunta</div>
+          <div style="font-weight:950; margin-bottom:10px;">
+            Quem é a pessoa mais complicada do mundo? em tinkiKKKKKK
+          </div>
+          <div class="btnrow">
+            <button onclick="answer(true)">A) alanix</button>
+            <button onclick="answer(true)">B) tinkebeu 😌</button>
+            <button onclick="answer(true)">C) laninha</button>
+          </div>
+          <div id="quizFeedback" class="hint"></div>
+        </div>
+
+        <div class="btnrow">
+          <button id="next2" class="primary" disabled onclick="go(3)">Próxima fase</button>
+        </div>
+      </section>
+
+      <section class="step" data-step="3">
+        <p class="title">Fase 3 — pega o coração 💖</p>
+        <p class="desc">Clica no coração <b>5 vezes</b>. Ele fica tímido e foge 😭</p>
+
+        <div class="arena" id="arena">
+          <div class="heart" id="heart" onclick="hit()">💗</div>
+        </div>
+        <div class="score" id="score">0/5</div>
+
+        <div class="btnrow">
+          <button id="next3" class="primary" disabled onclick="go(4)">Desbloquear o FINAL</button>
+        </div>
+      </section>
+
+      <section class="step" data-step="4">
+        <p class="big">FINAL desbloqueado ✅</p>
+        <div class="box">
+          <div class="pill">Agora é o FINAL</div>
+          <p class="desc" style="margin-top:0">
+            Você venceu as 3 fases. Agora vem o jogo final… e depois disso tem uma pergunta muito importante. 👀❤️
+          </p>
+          <div class="btnrow">
+            <button class="primary" onclick="openFinalMario()">Abrir o FINAL (Mario)</button>
+            <button onclick="restart()">Recomeçar</button>
+          </div>
+          <p class="hint">Dica: jogar dentro do painel 🎁 fica perfeito 😈</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SENHA_CORRETA = "2022";
+
+    const total = 4;
+    let step = 1;
+
+    const pText = document.getElementById('pText');
+    const pBar  = document.getElementById('pBar');
+
+    function paintProgress(){
+      pText.textContent = `Fase ${step}/${total}`;
+      pBar.style.width = `${Math.round((step-1)/(total-1)*100)}%`;
+    }
+    paintProgress();
+
+    function go(n){
+      step = n;
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.querySelector(`.step[data-step="${n}"]`).classList.add('active');
+      paintProgress();
+      if(n===3) placeHeart();
+    }
+
+    function checkSenha(){
+      const v = (document.getElementById('senha').value || '').trim().toLowerCase();
+      const hint = document.getElementById('hint1');
+      if(!v){
+        hint.innerHTML = `<span class="bad">manda o ano aí 😭</span>`;
+        return;
+      }
+      if(v === SENHA_CORRETA.toLowerCase()){
+        hint.innerHTML = `<span class="ok">acertou 😌</span>`;
+        setTimeout(()=>go(2), 450);
+      }else{
+        hint.innerHTML = `<span class="bad">hmmm…</span> tenta de novo (dica: ano que a gente se conheceu)`;
+      }
+    }
+
+    function answer(ok){
+      const fb = document.getElementById('quizFeedback');
+      if(ok){
+        fb.innerHTML = `<span class="ok">corretíssimo. sem discussão.</span>`;
+        document.getElementById('next2').disabled = false;
+      }else{
+        fb.innerHTML = `<span class="bad">kkkk não… pensa melhor 😅</span>`;
+      }
+    }
+
+    const arena = document.getElementById('arena');
+    const heart = document.getElementById('heart');
+    const scoreEl = document.getElementById('score');
+    let score = 0;
+
+    function rand(min, max){ return Math.random()*(max-min)+min; }
+
+    function placeHeart(){
+      const rect = arena.getBoundingClientRect();
+      const padding = 36;
+      const x = rand(padding, rect.width - padding);
+      const y = rand(padding, rect.height - padding);
+      heart.style.left = `${x}px`;
+      heart.style.top  = `${y}px`;
+    }
+
+    function hit(){
+      score++;
+      scoreEl.textContent = `${score}/5`;
+      placeHeart();
+      if(score >= 5){
+        document.getElementById('next3').disabled = false;
+        heart.style.pointerEvents = 'none';
+        heart.style.opacity = '0.65';
+      }
+    }
+
+    function openFinalMario(){
+      location.href = "../mario/index.html";
+    }
+
+    function restart(){
+      step = 1; score = 0;
+      document.getElementById('senha').value = "";
+      document.getElementById('hint1').textContent = "Dica: o ano que a gente se conheceu 👀";
+      document.getElementById('quizFeedback').textContent = "";
+      document.getElementById('next2').disabled = true;
+      document.getElementById('next3').disabled = true;
+      heart.style.pointerEvents = 'auto';
+      heart.style.opacity = '1';
+      scoreEl.textContent = "0/5";
+      go(1);
+    }
+  </script>
+</body>
+</html>
